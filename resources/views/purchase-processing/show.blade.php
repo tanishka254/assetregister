@@ -114,6 +114,10 @@
     <a href="{{ route('purchase-processing.downloadPDF', $purchase->id) }}" class="btn btn-primary mb-3">
     Download PDF
 </a>
+<a href="{{ route('purchase-processing.create') }}" class="btn btn-success">
+    New Purchase Processing Document
+</a>
+
 
 </div>
 @endsection

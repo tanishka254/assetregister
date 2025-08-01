@@ -17,6 +17,8 @@ return new class extends Migration
             $table->string('name_of_work');
             $table->date('date');
             $table->timestamps();
+            $table->foreignId('user_id')->nullable()->constrained('users')->onDelete('set null');
+
         });
     }
 

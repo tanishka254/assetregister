@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="container">
-    <h4 class="text-center mb-3">COO Dashboard</h4>
+    <h4 class="text-center mb-3">Purchase Processing Documents</h4>
 
     <table class="table table-bordered">
         <thead>
@@ -15,26 +15,25 @@
                 <th>Actions</th>
             </tr>
             <tr>
-    <form method="GET" action="{{ route('coo.dashboard') }}">
-        <td></td>
-        <td><input type="text" name="description" value="{{ request('description') }}" class="form-control" /></td>
-        <td><input type="text" name="name_of_work" value="{{ request('name_of_work') }}" class="form-control" /></td>
-        <td><input type="date" name="date" value="{{ request('date') }}" class="form-control" /></td>
-        <td>
-            <select name="coo_status" class="form-control">
-                <option value="">All</option>
-                <option value="Approved" {{ request('coo_status') == 'Approved' ? 'selected' : '' }}>Approved</option>
-                <option value="Rejected" {{ request('coo_status') == 'Rejected' ? 'selected' : '' }}>Rejected</option>
-                <option value="Pending" {{ request('coo_status') == 'Pending' ? 'selected' : '' }}>Pending</option>
-            </select>
-        </td>
-        <td>
-            <button type="submit" class="btn btn-sm btn-primary">Search</button>
-            <a href="{{ route('coo.dashboard') }}" class="btn btn-sm btn-secondary">Reset</a>
-        </td>
-    </form>
-</tr>
-
+                <form method="GET" action="{{ route('coo.documents') }}">
+                    <td></td>
+                    <td><input type="text" name="description" value="{{ request('description') }}" class="form-control" /></td>
+                    <td><input type="text" name="name_of_work" value="{{ request('name_of_work') }}" class="form-control" /></td>
+                    <td><input type="date" name="date" value="{{ request('date') }}" class="form-control" /></td>
+                    <td>
+                        <select name="coo_status" class="form-control">
+                            <option value="">All</option>
+                            <option value="Approved" {{ request('coo_status') == 'Approved' ? 'selected' : '' }}>Approved</option>
+                            <option value="Rejected" {{ request('coo_status') == 'Rejected' ? 'selected' : '' }}>Rejected</option>
+                            <option value="Pending" {{ request('coo_status') == 'Pending' ? 'selected' : '' }}>Pending</option>
+                        </select>
+                    </td>
+                    <td>
+                        <button type="submit" class="btn btn-sm btn-primary">Search</button>
+                        <a href="{{ route('coo.documents') }}" class="btn btn-sm btn-secondary">Reset</a>
+                    </td>
+                </form>
+            </tr>
         </thead>
         <tbody>
             @foreach($documents as $index => $doc)
@@ -62,9 +61,9 @@
             @endforeach
         </tbody>
     </table>
-    <div class="d-flex justify-content-center mt-3">
-    {{ $documents->withQueryString()->links() }}
-</div>
 
+    <div class="d-flex justify-content-center mt-3">
+        {{ $documents->withQueryString()->links() }}
+    </div>
 </div>
 @endsection

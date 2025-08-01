@@ -10,6 +10,7 @@ class PurchaseOrder extends Model
 
     protected $fillable = [
         'vendor_id',
+        'user_id',
         'date',
         'reference',
         'description',
@@ -27,4 +28,8 @@ class PurchaseOrder extends Model
     {
         return $this->hasMany(PurchaseOrderItem::class);
     }
+    public function user()
+{
+    return $this->belongsTo(User::class);
+}
 }

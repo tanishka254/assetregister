@@ -20,6 +20,8 @@ return new class extends Migration
             $table->text('terms')->nullable();
             $table->string('pdhr_status')->nullable();
             $table->timestamps();
+            $table->foreignId('user_id')->nullable()->constrained('users')->onDelete('set null');
+
 
             $table->foreign('vendor_id')->references('id')->on('vendors')->onDelete('cascade');
         });

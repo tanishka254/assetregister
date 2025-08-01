@@ -28,11 +28,11 @@
                         <a href="{{ route('documents.show', $document->id) }}" class="btn btn-info btn-sm">View</a>
                     </td>
                     <td>
-                        <form method="POST" action="{{ route('pdhr.approve', $document->id) }}" class="d-inline">
+                        <form method="POST" action="{{ route('pdhr.ppd.approve', $document->id) }}" class="d-inline">
                             @csrf
                             <button class="btn btn-success btn-sm">Approve</button>
                         </form>
-                        <form method="POST" action="{{ route('pdhr.reject', $document->id) }}" class="d-inline">
+                        <form method="POST" action="{{ route('pdhr.ppd.reject', $document->id) }}" class="d-inline">
                             @csrf
                             <button class="btn btn-danger btn-sm">Reject</button>
                         </form>

@@ -15,6 +15,7 @@ class PurchaseProcessingDocument extends Model
         'quantity', 'unit', 'vendor_data','purchase_processing_document_id',
          'contact_no_1',
          'comment' ,
+         'user_id', // Add user_id to fillable
          'pd_hr_status',
         'manager_finance_status',
         'coo_status',// Uncomment if you want to store vendor contact number
@@ -30,4 +31,12 @@ class PurchaseProcessingDocument extends Model
     {
         return $this->hasMany(PurchaseItem::class, 'purchase_processing_document_id');
     }
+
+   public function user()
+{
+    return $this->belongsTo(\App\Models\User::class, 'user_id');
+}
+
+
+
 }

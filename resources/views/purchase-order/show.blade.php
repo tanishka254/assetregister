@@ -53,6 +53,9 @@
             4.With the acceptance of this purchase order , the supplier agreed to abide by the anti-bribery policy of ASA and further undertakes that it will promptly report any violation or potential violation of the same by any person to goodgovernance@asabhopal.org<br>
             5.Any dispute or cause of action which arises in connection with the purchase order shall be subject to the jurisdiction of the courts at Bhopal, Madhya Pradesh.</p>
             <a href="{{ route('purchase-order.download', $order->id) }}" class="btn btn-primary ms-2">Download PDF</a>
+            <a href="{{ route('purchase-orders.create') }}" class="btn btn-primary">
+    New Purchase Order
+</a>
 
 </div>
 @endsection

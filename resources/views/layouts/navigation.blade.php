@@ -22,9 +22,49 @@
                             };
                         @endphp
 
-            <x-nav-link :href="$dashboardRoute">
+            <!-- <x-nav-link :href="$dashboardRoute">
                 {{ __('Dashboard') }}
-            </x-nav-link>
+            </x-nav-link> -->
+            <!-- <x-responsive-nav-link :href="route('user.dashboard')" :active="request()->routeIs('user.dashboard')">
+    {{ __('User Dashboard') }}
+</x-responsive-nav-link> -->
+
+@if ($role === 'Admin')
+    <x-responsive-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">
+        {{ __('Admin Dashboard') }}
+    </x-responsive-nav-link>
+@endif
+
+@if ($role === 'COO')
+    <x-responsive-nav-link :href="route('coo.dashboard')" :active="request()->routeIs('coo.dashboard')">
+        {{ __('COO Dashboard') }}
+    </x-responsive-nav-link>
+    <x-responsive-nav-link :href="route('coo.documents')" :active="request()->routeIs('coo.documents')">
+        {{ __('COO Documents') }}
+       
+    </x-responsive-nav-link>
+@endif
+
+@if ($role === 'PD_HR')
+    <!-- PD HR Dashboard -->
+    <x-responsive-nav-link :href="route('dashboard.pdhr')" :active="request()->routeIs('dashboard.pdhr')">
+        {{ __('PD HR Dashboard') }}
+    </x-responsive-nav-link>
+
+    <!-- PD HR Full View -->
+    <x-responsive-nav-link :href="route('pdhr.view')" :active="request()->routeIs('pdhr.view')">
+    {{ __('PD HR View') }}
+</x-responsive-nav-link>
+
+@endif
+
+
+
+@if ($role === 'Manager_Finance')
+    <x-responsive-nav-link :href="route('dashboard.manager')" :active="request()->routeIs('dashboard.manager')">
+        {{ __('Manager Dashboard') }}
+    </x-responsive-nav-link>
+@endif
 
                     @if (Auth::user()->role === 'Admin')
                         <x-nav-link :href="route('vendor.registration')">

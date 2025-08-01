@@ -8,13 +8,13 @@
         <ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
     </div>
 @endif
-
+<div class="alert alert-success">
+        {{ session('success') }}
+    </div>
 
 <form action="{{ route('asset_codes.store') }}" method="POST">
     @csrf
-      <div class="alert alert-success">
-        {{ session('success') }}
-    </div>
+      
     <div class="mb-3">
         <label>S. No</label>
         <input type="text" class="form-control" value="Auto" disabled>
@@ -42,6 +42,8 @@
         <option value="fpo">FPO</option>
         <option value="pmu">PMU</option>
         <option value="ho">HO</option>
+        
+        <option value="other">Other</option>
     </select>
 </div>
 
@@ -156,8 +158,6 @@ const locationData = {
 
 
  
-document.getElementById('state').addEventListener('change', updateOfficeNames);
-document.getElementById('office_type').addEventListener('change', updateOfficeNames);
 
 function updateOfficeNames() {
     const state = document.getElementById('state').value;
@@ -172,12 +172,16 @@ function updateOfficeNames() {
         });
     }
 }
-
-
-
-
-
 document.addEventListener('DOMContentLoaded', function () {
+    document.getElementById('state').addEventListener('change', updateOfficeNames);
+    document.getElementById('office_type').addEventListener('change', updateOfficeNames);
+    updateOfficeNames(); // Ensures dropdown is populated if editing
+});
+
+
+
+
+
         const qtyInput = document.getElementById('qty');
         const unitCostInput = document.getElementById('unit_cost');
         const gTotalInput = document.getElementById('g_total');
@@ -191,7 +195,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         qtyInput.addEventListener('input', calculateTotal);
         unitCostInput.addEventListener('input', calculateTotal);
-    });
+    
 
 
     $(document).ready(function() {

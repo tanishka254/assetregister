@@ -24,6 +24,95 @@ use App\Models\PurchaseOrder;
 use App\Http\Middleware\RoleMiddleware;
 use App\Http\Controllers\ApprovalController;
 use App\Http\Controllers\PDHRController;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PdhrDashboardController;
+Route::get('/pdhr/purchase-orders', [PDHRController::class, 'purchaseOrders'])->name('pdhr.purchase_orders');
+Route::get('/pdhr/ppd-documents', [PDHRController::class, 'ppdDocuments'])->name('pdhr.purchase_processing');
+
+Route::post('/pdhr/po-approve/{id}', [PDHRController::class, 'pdhrApprove'])->name('pdhr.po.approve');
+Route::post('/pdhr/po-reject/{id}', [PDHRController::class, 'pdhrReject'])->name('pdhr.po.reject');
+Route::get('/pdhr-view', [PurchaseProcessingController::class, 'showFilteredDocuments'])->name('pdhr.view');
+Route::post('/pdhr/ppd-approve/{id}', [PDHRController::class, 'ppdApprove'])->name('pdhr.ppd.approve');
+Route::post('/pdhr/ppd-reject/{id}', [PDHRController::class, 'ppdReject'])->name('pdhr.ppd.reject');
+// PD HR Full View (detailed list with filters)
+// In web.php, make sure both routes point to the same controller method:
+Route::get('/dashboard/pdhr', [PurchaseProcessingController::class, 'pdhrIndex'])->name('pdhr.dashboard');
+Route::get('/pdhr-view', [PurchaseProcessingController::class, 'pdhrView'])->name('pdhr.view');
+
+Route::resource('purchase_orders', PurchaseOrderController::class);
+Route::resource('purchase_processing', PurchaseProcessingController::class);
+Route::get('/pdhr-view', function () {
+    return view('dashboards.pdhr');
+})->name('pdhr.view');
+Route::get('/dashboard/pdhr', [PdhrDashboardController::class, 'index'])->name('dashboard.pdhr');
+Route::get('/dashboard/pdhr/{type}', [PdhrDashboardController::class, 'filter'])->name('dashboard.pdhr.filter');
+
+Route::get('/dashboard/pdhr', [PdhrDashboardController::class, 'index'])
+    ->name('dashboard.pdhr')
+    ->middleware(['auth']);
+
+Route::get('/pdhr/dashboard', [App\Http\Controllers\PdhrdashboardController::class, 'index'])->name('pdhr.dashboard');
+
+Route::get('/coo/documents/{status}', [PurchaseProcessingController::class, 'cooDocumentsByStatus'])->name('coo.documents.status');
+
+Route::get('/coo/dashboard', [PurchaseProcessingController::class, 'cooDashboard'])->name('coo.dashboard');
+Route::get('/coo/documents', [PurchaseProcessingController::class, 'cooDocuments'])->name('coo.documents');
+
+
+// Route::get('/coo/dashboard', [App\Http\Controllers\PurchaseProcessingController::class, 'cooDashboard'])->name('coo.dashboard');
+
+
+// For creating a purchase order (user)
+Route::get('/purchase-order/create', [PurchaseOrderController::class, 'create'])->name('purchase-order.create');
+// For viewing purchase orders (user)
+Route::get('/purchase-orders/my', [PurchaseOrderController::class, 'myOrders'])->name('purchase-order.my');
+
+// For creating a purchase processing document (user)
+Route::get('/purchase-processing/create', [PurchaseProcessingController::class, 'create'])->name('purchase-processing.create');
+// For viewing purchase processing documents (user)
+Route::get('/purchase-processing', [PurchaseProcessingController::class, 'my'])->name('purchase-processing.my');
+
+Route::get('/user/dashboard', [UserController::class, 'dashboard'])->name('user.dashboard');
+
+Route::get('/admin/vendor-registration', [VendorController::class, 'index'])->name('vendor.index');
+Route::get('/purchase-order/create', [PurchaseOrderController::class, 'create'])->name('purchase-order.create');
+Route::get('/admin/vendor-registration', [VendorController::class, 'create'])->name('vendor.create');
+Route::get('/admin/purchase-order', [PurchaseOrderController::class, 'create'])->name('purchase-order.create');
+Route::get('/admin/purchase-processing', [PurchaseProcessingController::class, 'index'])->name('purchase-processing.index');
+Route::get('/admin/fixed-asset', [FixedAssetController::class, 'index'])->name('fixed-asset.index');
+
+Route::get('/admin/dashboard', [AdminController::class, 'index'])
+    ->middleware(['auth'])
+    ->name('admin.dashboard');
+
+// Route::get('/admin/dashboard', [AdminController::class, 'index'])->name('admin.dashboard');
+
+Route::get('/purchase-processing/create', [PurchaseProcessingDocumentController::class, 'create'])->name('purchase-processing.create');
+
+Route::get('/purchase-processing/my', [PurchaseProcessingController::class, 'myDocuments'])->name('purchase-processing.my');
+// Show only the logged-in user's documents
+Route::get('/purchase-processing/my', [PurchaseProcessingController::class, 'myDocuments'])->name('purchase-processing.my');
+Route::middleware(['auth'])->prefix('user')->group(function () {
+    Route::get('/my-purchase-orders', [PurchaseOrderController::class, 'myOrders'])->name('purchase-orders.my');
+    Route::get('/my-purchase-documents', [PurchaseProcessingController::class, 'myDocuments'])->name('purchase-documents.my');
+
+
+// Route::middleware(['auth'])->prefix('user')->group(function () {
+//     Route::get('/dashboard', function () {
+//         return view('user.dashboard');
+//     })->name('user.dashboard');
+
+    // Purchase Order routes for user
+    Route::get('/purchase-order/create', [PurchaseOrderController::class, 'userCreate'])->name('user.purchase-order.create');
+    Route::post('/purchase-order/store', [PurchaseOrderController::class, 'userStore'])->name('user.purchase-order.store');
+
+    // Purchase Processing routes for user
+    Route::get('/purchase-processing/create', [PurchaseProcessingController::class, 'userCreate'])->name('user.purchase-processing.create');
+    Route::post('/purchase-processing/store', [PurchaseProcessingController::class, 'userStore'])->name('user.purchase-processing.store');
+});
+
 Route::get('/fixed_asset_register/import', [FixedAssetRegisterController::class, 'showImportForm'])->name('fixed_asset_register.showimport');
 Route::post('/fixed-asset-register/import', [FixedAssetRegisterController::class, 'import'])->name('fixed_asset_register.import');
 
@@ -79,7 +168,7 @@ Route::post('/documents/{id}/pdhr-approve', [ApprovalController::class, 'pdhrApp
 Route::post('/documents/{id}/pdhr-reject', [ApprovalController::class, 'pdhrReject'])->name('pdhr.reject');
 Route::get('/dashboard/coo', [DashboardController::class, 'cooDashboard'])->name('dashboard.coo');
 Route::get('/dashboard/manager', [DashboardController::class, 'managerDashboard'])->name('dashboard.manager');
-Route::get('/dashboard/pdhr', [DashboardController::class, 'pdhrDashboard'])->name('dashboard.pdhr');
+// Route::get('/dashboard/pdhr', [DashboardController::class, 'pdhrDashboard'])->name('dashboard.pdhr');
 Route::middleware(['auth', RoleMiddleware::class.':COO'])->get('/coo/dashboard', function () {
     return view('dashboards.coo');
 });
@@ -89,8 +178,8 @@ Route::middleware(['auth', RoleMiddleware::class. ':Manager_Finance'])->get('/ma
 
 // Dashboards
 Route::get('/manager/dashboard', [PurchaseProcessingController::class, 'managerIndex'])->name('manager.dashboard');
-Route::get('/coo/dashboard', [PurchaseProcessingController::class, 'cooIndex'])->name('coo.dashboard');
-Route::get('/pdhr/dashboard', [PurchaseProcessingController::class, 'pdhrIndex'])->name('pdhr.dashboard');
+// Route::get('/coo/dashboard', [PurchaseProcessingController::class, 'cooIndex'])->name('coo.dashboard');
+// Route::get('/pdhr/dashboard', [PurchaseProcessingController::class, 'pdhrIndex'])->name('pdhr.dashboard');
 
 // Approve/Reject routes
 Route::post('/documents/{id}/approve-manager-finance', [PurchaseProcessingController::class, 'approveByManagerFinance'])->name('manager.finance.approve');
@@ -100,22 +189,51 @@ Route::post('/documents/{id}/reject-coo', [PurchaseProcessingController::class, 
 
 
 
+Route::get('/dashboard', function () {
+    $user = Auth::user();
+    if (!$user) {
+        return redirect('/login');
+    }
+    return match ($user->role) {
+        'Admin' => redirect()->route('admin.dashboard'),
+        'PD_HR' => redirect()->route('pdhr.dashboard'),
+        'Manager_Finance' => redirect()->route('dashboard.manager'),
+        'COO' => redirect()->route('dashboard.coo'),
+        default => redirect()->route('user.dashboard'),
+    };
+})->middleware(['auth'])->name('dashboard');
+
+// Route::get('/admin/dashboard', function () {
+//     return view('admin.dashboard');
+// })->middleware(['auth'])->name('admin.dashboard');
+
+// Route::get('/user/dashboard', function () {
+//     return view('user.dashboard');
+// })->middleware(['auth'])->name('user.dashboard');
 
 
+Route::get('/pdhr/dashboard', [PurchaseProcessingController::class, 'pdhrIndex'])->middleware(['auth'])->name('pdhr.dashboard');
+Route::get('/manager/dashboard', [PurchaseProcessingController::class, 'managerIndex'])
+    ->middleware(['auth', RoleMiddleware::class.':Manager_Finance'])
+    ->name('manager.dashboard');
+
+// COO Dashboard
+Route::get('/coo/dashboard', [PurchaseProcessingController::class, 'cooDashboard'])
+    ->middleware(['auth', RoleMiddleware::class.':COO'])
+    ->name('coo.dashboard');
 
 
-
-Route::get('/redirect-by-role', function () {
+ Route::get('/redirect-by-role', function () {
     $role = auth()->user()->role;
 
     return match ($role) {
         'admin' => redirect('/admin/dashboard'),
         'PD_HR' => redirect('/pdhr/dashboard'),
-        'Manager_Finance' => redirect('/manager/dashboard'),
+         'Manager_Finance' => redirect('/manager/dashboard'),
         'COO' => redirect('/coo/dashboard'),
         default => redirect('/home'),
     };
-});
+ });
 
 
 Route::middleware(['auth'])->group(function () {
@@ -232,7 +350,7 @@ Route::get('/asset-codes/download', [AssetCodeController::class, 'download'])->n
 
    
 
-    Route::get('/vendor-registration', [VendorController::class, 'create'])->name('vendor.registration');
+    Route::get('/vendor-registration', [VendorController::class, 'create'])->name('vendor.create');
     Route::post('/vendor-registration', [VendorController::class, 'store'])->name('vendor.store');
 
 
@@ -250,13 +368,13 @@ Route::middleware(['auth'])->group(function () {
 
 
 
-Route::get('/admin/dashboard', function () {
-    return view('admin.dashboard');
-})->middleware(['auth'])->name('admin.dashboard');
+// Route::get('/admin/dashboard', function () {
+//     return view('admin.dashboard');
+// })->middleware(['auth'])->name('admin.dashboard');
 
-Route::get('/user/dashboard', function () {
-    return view('user.dashboard');
-})->middleware(['auth'])->name('user.dashboard');
+// Route::get('/user/dashboard', function () {
+//     return view('user.dashboard');
+// })->middleware(['auth'])->name('user.dashboard');
 
 Route::get('/', function () {
     return view('welcome');

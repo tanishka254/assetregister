@@ -30,7 +30,8 @@
     <!-- Admin Navbar -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
         <div class="container-fluid">
-            <a class="navbar-brand fw-bold" href="#">Asset Register</a>
+            <!-- <a class="navbar-brand fw-bold" href="#">Asset Register</a> -->
+            <a class="navbar-brand" href="{{ route('admin.dashboard') }}">Asset Register</a>
 
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarAdmin" aria-controls="navbarAdmin" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
@@ -105,6 +106,8 @@
     <div class="container mt-4">
         @yield('content')
     </div>
+
+    
 
     <!-- Bootstrap 5 JS Bundle (includes Popper) -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

@@ -23,6 +23,21 @@ class PurchaseOrderItem extends Model
     {
         return $this->belongsTo(PurchaseOrder::class);
     }
+    public function index(Request $request)
+{
+    $query = PurchaseOrder::query();
+
+    if ($request->has('pdhr_status')) {
+        $query->where('pdhr_status', $request->pd_hr_status);
+    }
+
+    
+
+    $orders = $query->get();
+
+    return view('purchase_orders.index', compact('orders'));
+}
+
 }
    //
 

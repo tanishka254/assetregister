@@ -12,7 +12,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 class PurchaseOrderController extends Controller
 {   public function show($id)
 {
-    $order = PurchaseOrder::with(['vendor', 'items'])->findOrFail($id);
+    $order = PurchaseOrder::with(['vendor', 'items', 'user'])->findOrFail($id);
     return view('purchase-order.show', compact('order'));
 }
     public function download($id)
@@ -63,6 +63,50 @@ public function update(Request $request, $id)
     return redirect()->route('purchase-order.index')->with('success', 'Purchase Order updated.');
 }
 
+public function userCreate()
+{
+    $vendors = Vendor::all(); // Get all vendors
+
+    return view('user.purchase_order_create', compact('vendors'));
+}
+
+
+public function userStore(Request $request)
+{
+    $order = new PurchaseOrder();
+    
+    $request->validate([
+            'vendor_id' => 'required|exists:vendors,id',
+            'date' => 'required|date',
+            'reference' => 'required|string',
+            'terms' => 'required|string',
+        ]);
+
+        $order = PurchaseOrder::create([
+            'vendor_id' => $request->vendor_id,
+            'date' => $request->date,
+            'reference' => $request->reference,
+            'terms' => $request->terms,
+            'pdhr_status' => 'Pending',
+             'user_id' => auth()->id(),
+             
+
+        ]);
+        
+
+        foreach ($request->items as $item) {
+            PurchaseOrderItem::create([
+                'purchase_order_id' => $order->id,
+                'qty' => $item['qty'],
+                'item' => $item['item'],
+                'description' => $item['description'],
+                'price' => $item['price'],
+                'gst' => $item['gst'],
+                'line_total' => $item['line_total'],
+            ]);}
+    return redirect()->route('user.dashboard')->with('success', 'Purchase Order submitted successfully!');
+}
+
 // Delete purchase order
 public function destroy($id)
 {
@@ -71,12 +115,20 @@ public function destroy($id)
 
     return redirect()->route('purchase-order.index')->with('success', 'Purchase Order deleted.');
 }
+public function index(Request $request)
+{
+    $query = PurchaseOrder::query();
 
-         public function index()
- {
-     $orders = PurchaseOrder::with('vendor')->latest()->paginate(10); // 10 items per page
-     return view('purchase-order.index', compact('orders'));
- }
+    if ($request->has('pdhr_status') && $request->pdhr_status != '') {
+        $status = $request->pdhr_status;
+        $query->where('pdhr_status', $status);
+    }
+
+    $orders = $query->with(['vendor', 'user'])->latest()->paginate(10);
+
+    return view('purchase-order.index', compact('orders'));
+}
+
 // Display a list of purchase orders
 //    public function pdhrIndex(Request $request)
 // {
@@ -136,7 +188,8 @@ public function destroy($id)
             'date' => $request->date,
             'reference' => $request->reference,
             'terms' => $request->terms,
-            'authorized_by' => $request->authorized_by,
+             'pdhr_status' => 'Pending', 
+            'user_id' => auth()->id(),
         ]);
 
         foreach ($request->items as $item) {
@@ -153,5 +206,14 @@ public function destroy($id)
 
         return redirect()->route('purchase-order.show', $order->id)->with('success', 'Purchase Order saved.');
     }
+
+    public function myOrders()
+{
+    $user = auth()->user();
+    $orders = PurchaseOrder::where('user_id', $user->id)->orderBy('id', 'desc')->paginate(10);
+
+    return view('purchase-order.my-orders', compact('orders'));
+}
+
 }
 

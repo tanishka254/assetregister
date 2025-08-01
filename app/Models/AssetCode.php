@@ -13,7 +13,7 @@ class AssetCode extends Model
     'state',
     'office_type',
     'office_name', 'item_type', 'item_name', 'item_code', 'project_id', 'qty','unit_cost',
-    'g_total', 'vendor_id', 'bill_no', 'date', 'remark'
+    'g_total', 'vendor_id', 'bill_no', 'date', 'remark',
 ];
 
 public function vendor()

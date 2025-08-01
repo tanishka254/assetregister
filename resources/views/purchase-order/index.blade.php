@@ -20,7 +20,9 @@
                         <th>Date</th>
                         <th>Terms</th>
                         <th>PDHR status</th>
+                         <th>User</th> 
                         <th>Actions</th>
+                       
                     </tr>
                      <tr>
             <form method="GET" action="{{ route('purchase-order.index') }}">
@@ -36,6 +38,9 @@
                 </td>
                 <td>
                     <input type="text" name="terms" value="{{ request('terms') }}" class="form-control">
+                </td>
+                <td>
+                    <input type="text" name="user_id" value="{{ request('user_id') }}" class="form-control">
                 </td>
                 <td>
                     <input type="text" name="authorized_by" value="{{ request('authorized_by') }}" class="form-control">
@@ -56,14 +61,25 @@
                             <td>{{ $order->date }}</td>
                             <td>{{ $order->terms }}</td>
                             <td>{{ $order->pdhr_status }}</td>
+                            <td>{{ $order->user->name ?? 'N/A' }}</td>
                             <td>
-                                <a href="{{ route('purchase-order.show', $order->id) }}" class="btn btn-sm btn-info">View</a>
-                                <a href="{{ route('purchase-order.edit', $order->id) }}" class="btn btn-sm btn-warning">Edit</a>
-                                <form action="{{ route('purchase-order.destroy', $order->id) }}" method="POST" style="display:inline-block;" onsubmit="return confirm('Are you sure to delete?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button class="btn btn-sm btn-danger" type="submit">Delete</button>
-                                </form>
+                                 <a href="{{ route('purchase-orders.show', $order->id) }}" class="btn btn-info btn-sm">View</a>
+
+    @if(auth()->user()->role === 'admin')
+        <a href="{{ route('purchase-orders.edit', $order->id) }}" class="btn btn-warning btn-sm">Edit</a>
+
+        <form action="{{ route('purchase-orders.destroy', $order->id) }}" method="POST" style="display:inline;">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+        </form>
+    @endif
+
+    
+
+
+                                    
+                                
                             </td>
                         </tr>
                     @empty

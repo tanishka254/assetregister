@@ -1,13 +1,23 @@
 <!DOCTYPE html>
 <html>
 <head>
+    <div style="width: 100%; position: relative; margin-bottom: 30px;">
+    <img src="{{ public_path('images/logo-left.jpeg') }}" style="position: absolute; left: 0; top: 0; height: 60px;">
+    <img src="{{ public_path('images/logo-right.jpeg') }}" style="position: absolute; right: 0; top: 0; height: 60px;">
+</div>
     <title>Purchase Order</title>
     <style>
         body { font-family: DejaVu Sans; font-size: 12px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        h2 { text-align: center; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
         th, td { border: 1px solid #000; padding: 5px; }
     </style>
 </head>
+<!-- filepath: resources/views/purchase-order/pdf.blade.php -->
+<!-- filepath: resources/views/purchase-order/pdf.blade.php -->
+
+<!-- ...existing PDF content... -->
+<!-- ...existing PDF content... -->
 <body>
     <h2>Purchase Order #{{ $order->id }}</h2>
     <p><strong>Vendor:</strong> {{ $order->vendor->name }}<br>
